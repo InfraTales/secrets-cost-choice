@@ -43,7 +43,20 @@ npm run smoke           # both readers agree, and the cache gets hits
 
 ## Cost
 
-Running this stack costs about $1.40 a month: $1 for the KMS key and $0.40 for the secret, both prorated by the hour. The Lambda calls fit in the free tier. [docs/cost.md](docs/cost.md) has the full price list and the math for busier functions.
+Cost estimate, not a savings claim: running this stack costs about $1.40 a month at the prices worked through in [docs/cost.md](docs/cost.md): $1 for the KMS key and $0.40 for the secret, both prorated by the hour. The Lambda calls fit in the free tier. That doc has the full price list and the math for busier functions.
+
+## When to just use Secrets Manager
+
+Use Secrets Manager on its own when you need its managed rotation, cross-account
+sharing, or per-secret audit and lifecycle controls, and $0.40 per secret per
+month is not the deciding factor. Parameter Store fits plain configuration and
+values you rotate yourself. This repo exists to compare the two side by side,
+not to argue that one replaces the other in every case.
+
+Failure notes: the SecureString parameter is not created by CloudFormation
+(see above), so a fresh deploy is incomplete until `npm run put-parameter`
+runs; and cleanup leaves deletion/recovery windows (see below), so names are
+not immediately reusable.
 
 ## Clean up
 
@@ -59,5 +72,14 @@ aws ssm delete-parameter --name /secrets-cost-choice/db-password
 - [docs/security.md](docs/security.md): the access model and why each condition is there
 - [docs/runbook.md](docs/runbook.md): rotating the values and fixing common errors
 - [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md)
+- [iam-policy-ci](https://github.com/InfraTales/iam-policy-ci): the companion
+  least-privilege theme — IAM policies checked in CI
 
-Licensed MIT-0. Created by Rahul Ladumor / InfraTales.
+Licensed MIT-0.
+
+## About
+
+Created by Rahul Ladumor / [InfraTales](https://github.com/InfraTales).
+More production-AWS writing and reference architectures:
+[rahulladumor.com](https://rahulladumor.com).
+
